@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}My Courses - Attendance AI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">Feature 2: My Courses</h2>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5>Enrolled Courses ({{ enrollments_with_courses|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if enrollments_with_courses %}
+                    <div class="row">
+                        {% for item in enrollments_with_courses %}
+                        {% set enrollment = item.enrollment %}
+                        {% set course = item.course %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    {% if course %}
+                                    <h5 class="card-title">{{ course.course_code }}</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">{{ course.course_name }}</h6>
+                                    <p class="card-text">
+                                        <strong>Semester:</strong> {{ course.semester or 'N/A' }}<br>
+                                        <strong>Schedule:</strong> {{ course.schedule or 'N/A' }}<br>
+                                        <strong>Description:</strong> {{ course.description or 'N/A' }}<br>
+                                    {% else %}
+                                    <h5 class="card-title">Course Not Found</h5>
+                                    <p class="card-text">
+                                    {% endif %}
+                                        <strong>Enrolled:</strong> {{ enrollment.enrolled_date.strftime('%Y-%m-%d') if enrollment.enrolled_date else 'N/A' }}<br>
+                                        <strong>Status:</strong> 
+                                        {% if enrollment.status == 'active' %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% elif enrollment.status == 'completed' %}
+                                            <span class="badge bg-info">Completed</span>
+                                        {% elif enrollment.status == 'dropped' %}
+                                            <span class="badge bg-danger">Dropped</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ enrollment.status }}</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">You are not enrolled in any courses yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

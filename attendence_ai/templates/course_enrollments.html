@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Course Enrollments - Attendance AI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">Course Enrollments: {{ course.course_code }} - {{ course.course_name }}</h2>
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <p><strong>Semester:</strong> {{ course.semester or 'N/A' }}</p>
+                <p><strong>Schedule:</strong> {{ course.schedule or 'N/A' }}</p>
+                <p><strong>Description:</strong> {{ course.description or 'N/A' }}</p>
+            </div>
+        </div>
+        
+        <!-- Enroll Student Form -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Enroll Student</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('course_enrollments', course_id=str(course.id)) }}">
+                    {{ form.hidden_tag() }}
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="mb-3">
+                                {{ form.course_id.label(class="form-label") }}
+                                {{ form.course_id(class="form-select" + (" is-invalid" if form.course_id.errors else "")) }}
+                                {% if form.course_id.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.course_id.errors[0] }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="mb-3">
+                                {{ form.student_id.label(class="form-label") }}
+                                {{ form.student_id(class="form-select" + (" is-invalid" if form.student_id.errors else "")) }}
+                                {% if form.student_id.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.student_id.errors[0] }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    {{ form.submit(class="btn btn-primary") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Enrollments Table -->
+        <div class="card">
+            <div class="card-header">
+                <h5>Enrolled Students ({{ enrollments_with_students|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if enrollments_with_students %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Enrolled Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in enrollments_with_students %}
+                                {% set enrollment = item.enrollment %}
+                                {% set student = item.student %}
+                                <tr>
+                                    <td>{{ enrollment.student_id }}</td>
+                                    <td>{{ student.name if student else 'N/A' }}</td>
+                                    <td>{{ enrollment.enrolled_date.strftime('%Y-%m-%d') if enrollment.enrolled_date else 'N/A' }}</td>
+                                    <td>
+                                        {% if enrollment.status == 'active' %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% elif enrollment.status == 'completed' %}
+                                            <span class="badge bg-info">Completed</span>
+                                        {% elif enrollment.status == 'dropped' %}
+                                            <span class="badge bg-danger">Dropped</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ enrollment.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('delete_enrollment', enrollment_id=str(enrollment.id)) }}" 
+                                              style="display: inline;" 
+                                              onsubmit="return confirm('Are you sure you want to remove this enrollment?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i> Remove
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No students enrolled in this course yet.</p>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <a href="{{ url_for('courses_list') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Courses
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

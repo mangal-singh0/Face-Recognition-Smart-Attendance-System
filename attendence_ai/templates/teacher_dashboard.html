@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - Attendance AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        transition: transform 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Teacher Dashboard</h2>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Total Students</h5>
+                <h2 class="card-text">{{ total_students }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Present Today</h5>
+                <h2 class="card-text">{{ present_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card bg-danger text-white">
+            <div class="card-body">
+                <h5 class="card-title">Absent Today</h5>
+                <h2 class="card-text">{{ absent_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5>Feature 1: Attendance Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('start_attendance') }}" class="btn btn-primary me-2 mb-2">
+                            <i class="bi bi-camera-video"></i> Start Attendance
+                        </a>
+                        <a href="{{ url_for('students_list') }}" class="btn btn-secondary me-2 mb-2">
+                            <i class="bi bi-people"></i> Manage Students
+                        </a>
+                        <a href="{{ url_for('mark_manual') }}" class="btn btn-warning me-2 mb-2">
+                            <i class="bi bi-pencil"></i> Manual Attendance
+                        </a>
+                        <a href="{{ url_for('view_attendance') }}" class="btn btn-info mb-2">
+                            <i class="bi bi-table"></i> View Records
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5>Feature 2: Course Management Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('courses_list') }}" class="btn btn-success me-2 mb-2">
+                            <i class="bi bi-book"></i> Manage Courses
+                        </a>
+                        <p class="text-muted small mb-0">Create and manage courses, enroll students</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- Attendance Chart -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Attendance Trend (Last 30 Days)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Recognitions -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Recognitions (Last Hour)</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_logs_data %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Time</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in recent_logs_data %}
+                                <tr>
+                                    <td>{{ log.student_id }}</td>
+                                    <td>{{ log.time }}</td>
+                                    <td>{{ log.confidence_str }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent recognitions.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    // Attendance Chart
+    const chartLabels = {{ chart_labels | tojson }};
+    const chartValues = {{ chart_values | tojson }};
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Attendance %',
+                data: chartValues,
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Attendance: ' + context.parsed.y.toFixed(2) + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+
